@@ -1,0 +1,146 @@
+.login-container {
+  display: flex;
+  width: 900px;
+  height: 550px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* --- Lado Izquierdo --- */
+.login-left {
+  flex: 4;
+  background-color: #1f497d; /* Color azul oscuro de la imagen */
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.brand-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+}
+
+.brand-subtitle {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 40px;
+  color: #d0dce8;
+}
+
+.dots-container {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.dot {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.yellow { background-color: #f1c40f; }
+.dot.blue { background-color: #5dade2; }
+.dot.green { background-color: #82e0aa; }
+
+/* --- Lado Derecho --- */
+.login-right {
+  flex: 6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 60px;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 350px;
+}
+
+.form-title {
+  color: #1f497d;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.input-group input {
+  padding: 12px 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: #333;
+  outline: none;
+  transition: border 0.3s ease;
+}
+
+.input-group input:focus {
+  border-color: #1f497d;
+}
+
+/* Estilos para el error */
+.input-group input.input-error {
+  border: 2px solid #c0392b;
+  background-color: #fffaf9;
+}
+
+.error-text {
+  color: #c0392b;
+  font-size: 0.75rem;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* Botón */
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background-color: #2b6ca3; /* Azul más claro para el botón */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.3s;
+}
+
+.login-btn:hover {
+  background-color: #1f497d;
+}
+
+/* Enlace inferior */
+.forgot-password {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.85rem;
+  color: #2b6ca3;
+  text-decoration: none;
+}
+
+.forgot-password:hover {
+  text-decoration: underline;
+}

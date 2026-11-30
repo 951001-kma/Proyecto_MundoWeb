@@ -1,0 +1,86 @@
+.matriculas-wrapper {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.matriculas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.matriculas-header h3 { color: #1f497d; margin: 0; }
+
+.btn-nuevo-matricula {
+  background-color: #2b6ca3; color: white; border: none;
+  padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;
+}
+
+.btn-nuevo-matricula:hover { background-color: #1f497d; }
+
+.tabla-matriculas { width: 100%; border-collapse: collapse; }
+.tabla-matriculas th { text-align: left; padding: 12px; background: #f4f7f9; color: #555; border-bottom: 2px solid #e0e0e0; }
+.tabla-matriculas td { padding: 15px 12px; border-bottom: 1px solid #eee; }
+
+.status-matricula {
+  padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize;
+}
+.status-matricula.activa { background: #d4edda; color: #155724; }
+.status-matricula.pendiente { background: #fff3cd; color: #856404; }
+.status-matricula.finalizada { background: #e2e3e5; color: #383d41; }
+
+/* Estilos para las Pestañas (Tabs) */
+.modulo-matriculas-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tabs-header {
+  display: flex;
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-btn:hover {
+  color: #1f497d;
+}
+
+.tab-btn.active {
+  color: #1f497d;
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; 
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #2b6ca3;
+}   
+
+.select-anio {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f497d;
+  cursor: pointer;
+}

@@ -1,0 +1,132 @@
+.registrar-wrapper {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  max-width: 800px;
+}
+
+.registrar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.registrar-header h2 {
+  color: #1f497d;
+  margin: 0;
+}
+
+.leyenda-ayuda {
+  font-size: 0.75rem;
+  color: #777;
+  text-align: right;
+  margin: 0;
+}
+.leyenda-ayuda p { margin: 2px 0; }
+.leyenda-ayuda .verde { color: #27ae60; font-weight: 600; }
+.leyenda-ayuda .rojo { color: #c0392b; font-weight: 600; }
+
+.error-general {
+  background: #fdf2f2;
+  color: #c0392b;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  border: 1px solid #f5c6cb;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  color: #555;
+  font-weight: 600;
+}
+
+.form-group input[type="text"], 
+.form-group input[type="date"],
+.form-group select {
+  padding: 10px 12px;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+/* Validaciones visuales (Mockup) */
+.form-group input.valido { border-color: #27ae60; }
+.form-group input.error { border-color: #c0392b; background-color: #fffaf9; }
+
+.error-text {
+  color: #c0392b;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.checkbox-group {
+  flex-direction: row;
+  align-items: center;
+  background: #fffcf0;
+  padding: 12px;
+  border: 1px solid #f1c40f;
+  border-radius: 6px;
+  color: #666;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.btn-guardar, .btn-cancelar {
+  padding: 12px 30px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.95rem;
+}
+
+.btn-guardar { background-color: #2b6ca3; color: white; }
+.btn-guardar:hover { background-color: #1f497d; }
+
+.btn-cancelar { background-color: #f4f7f9; color: #555; border: 1px solid #ddd; }
+.btn-cancelar:hover { background-color: #e0e0e0; }
+
+.exito-msg {
+  background: #d4edda;
+  color: #155724;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+}

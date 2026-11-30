@@ -1,0 +1,174 @@
+.dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Tarjetas de arriba */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.stat-card {
+  background-color: white;
+  padding: 15px 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  border-left: 5px solid #ccc; /* Color por defecto */
+}
+
+.border-blue { border-left-color: #2b6ca3; }
+.border-green { border-left-color: #27ae60; }
+.border-yellow { border-left-color: #f1c40f; }
+.border-red { border-left-color: #c0392b; }
+
+.stat-title {
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+}
+
+/* Paneles de abajo */
+.panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.panel-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  border: 1px solid #e0e0e0;
+}
+
+.panel-title {
+  color: #1f497d;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* Gráfico CSS Puro */
+.chart-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 150px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 10px;
+}
+
+.bar {
+  width: 35px;
+  background-color: #2b6ca3;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.bar span {
+  position: absolute;
+  bottom: -25px;
+  color: #666;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Lista de Avisos */
+.avisos-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.avisos-list li {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #444;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.bullet {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.bullet.yellow { background-color: #f1c40f; }
+
+/* Hacer que las tarjetas sean clicables */
+.stat-card {
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Gráfico dinámico */
+.chart-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 180px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 25px; /* Espacio para las letras de los días */
+  position: relative;
+  margin-top: 20px;
+}
+
+.bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  width: 40px;
+}
+
+.bar {
+  width: 30px;
+  background-color: #2b6ca3;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease-out; /* Animación al cargar */
+  position: relative;
+}
+
+.bar:hover {
+  background-color: #1f497d;
+}
+
+.bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #555;
+}
+
+.bar-label {
+  position: absolute;
+  bottom: -25px;
+  color: #666;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

@@ -1,0 +1,123 @@
+.ninos-wrapper {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.ninos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.ninos-header h3 {
+  color: #1f497d;
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.btn-nuevo-nino {
+  background-color: #2b6ca3;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-nuevo-nino:hover {
+  background-color: #1f497d;
+}
+
+.tabla-ninos-container {
+  overflow-x: auto;
+}
+
+.tabla-ninos {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-ninos th {
+  text-align: left;
+  padding: 12px 15px;
+  background-color: #f4f7f9;
+  color: #555;
+  font-weight: 600;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tabla-ninos td {
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.tabla-ninos tr:hover {
+  background-color: #fafbfc;
+}
+
+.status-badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-badge.activo { background-color: #d4edda; color: #155724; }
+.status-badge.retirado { background-color: #f8d7da; color: #721c24; }
+.status-badge.egresado { background-color: #cce5ff; color: #004085; }
+
+/* Barra de Búsqueda */
+.search-container {
+  margin-bottom: 20px;
+}
+
+.input-buscar {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+  background-color: #fcfcfc;
+}
+
+.input-buscar:focus {
+  border-color: #2b6ca3;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(43, 108, 163, 0.1);
+}
+
+.select-filtro-estado {
+  padding: 12px 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  background-color: white;
+  cursor: pointer;
+}
+.select-filtro-estado:focus {
+  border-color: #2b6ca3;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh; /* Evita que se salga de la pantalla */
+  overflow-y: auto; /* Agrega barra de desplazamiento si el formulario es muy largo */
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}

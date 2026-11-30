@@ -1,0 +1,12 @@
+# Dependencias
+node_modules/
+venv/
+__pycache__/
+
+# Configuración sensible
+.env
+config.local.*
+
+# Archivos de compilación
+dist/
+build/
