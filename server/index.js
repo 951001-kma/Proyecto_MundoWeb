@@ -287,6 +287,36 @@ app.put('/api/usuarios/:id', verificarToken, verificarRol([1]), async (req, res)
   }
 });
 
+app.patch('/api/usuarios/:id/vincular-apoderado', verificarToken, verificarRol([1]), async (req, res) => {
+  const { id } = req.params; // ID del usuario
+  const { numero_documento } = req.body; // DNI del apoderado a vincular
+
+  try {
+    // 1. Buscamos al apoderado por su DNI
+    const apoderadoQuery = await pool.query(
+      'SELECT id_apoderado FROM apoderados WHERE numero_documento = $1',
+      [numero_documento]
+    );
+
+    if (apoderadoQuery.rows.length === 0) {
+      return res.status(404).json({ error: 'No existe un apoderado con ese DNI.' });
+    }
+
+    const id_apoderado = apoderadoQuery.rows[0].id_apoderado;
+
+    // 2. Actualizamos el usuario con el ID del apoderado
+    await pool.query(
+      'UPDATE usuarios SET id_apoderado = $1 WHERE id_usuario = $2',
+      [id_apoderado, id]
+    );
+
+    res.json({ message: 'Usuario vinculado exitosamente al apoderado.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al vincular al apoderado' });
+  }
+});
+
 
 // Obtener todos los niños con su apoderado principal
 app.get('/api/ninos', verificarToken, verificarRol([1]), async (req, res) => {
@@ -432,8 +462,8 @@ app.put('/api/ninos/:id', verificarToken, verificarRol([1]), async (req, res) =>
   const { id } = req.params;
   const { 
     nombres, apellidos, fecha_nacimiento, genero, estado_expediente,
-    id_apoderado, nombres_apoderado, apellidos_apoderado, tipo_documento_apoderado, dni_apoderado, telefono,
-    email_apoderado, direccion_apoderado 
+    id_apoderado, nombres_apoderado, apellidos_apoderado, tipo_documento_apoderado, 
+    dni_apoderado, telefono, email_apoderado, direccion_apoderado 
   } = req.body;
 
   const client = await pool.connect();
@@ -441,7 +471,7 @@ app.put('/api/ninos/:id', verificarToken, verificarRol([1]), async (req, res) =>
   try {
     await client.query('BEGIN');
 
-    //Actualizamos al Niño (incluyendo su estado)
+    // 1. Actualizamos al Niño
     await client.query(
       `UPDATE ninos 
        SET nombres = $1, apellidos = $2, fecha_nacimiento = $3, genero = $4, estado_expediente = $5 
@@ -449,13 +479,43 @@ app.put('/api/ninos/:id', verificarToken, verificarRol([1]), async (req, res) =>
       [nombres, apellidos, fecha_nacimiento, genero, estado_expediente, id]
     );
 
-    //Actualizamos al Apoderado (si existe)
+    // 2. Lógica para el Apoderado
     if (id_apoderado) {
+      // CASO A: Ya existe y está vinculado -> Actualizamos sus datos
       await client.query(
         `UPDATE apoderados 
-         SET nombres = $1, apellidos = $2, tipo_documento = $3, numero_documento = $4, telefono = $5 , email = $6, direccion = $7
+         SET nombres = $1, apellidos = $2, tipo_documento = $3, numero_documento = $4, telefono = $5, email = $6, direccion = $7
          WHERE id_apoderado = $8`,
-        [nombres_apoderado, apellidos_apoderado,tipo_documento_apoderado, dni_apoderado, telefono, email_apoderado, direccion_apoderado, id_apoderado]
+        [nombres_apoderado, apellidos_apoderado, tipo_documento_apoderado, dni_apoderado, telefono, email_apoderado, direccion_apoderado, id_apoderado]
+      );
+    } else if (dni_apoderado) {
+      // CASO B: No hay ID (el niño no tenía apoderado) -> Buscamos por DNI
+      
+      const existeApo = await client.query(
+        'SELECT id_apoderado FROM apoderados WHERE numero_documento = $1',
+        [dni_apoderado]
+      );
+
+      let nuevoIdApoderado;
+
+      if (existeApo.rows.length > 0) {
+        // El apoderado ya existe en la BD (quizás es padre de otro niño) -> Lo vinculamos
+        nuevoIdApoderado = existeApo.rows[0].id_apoderado;
+      } else {
+        // El apoderado NO existe -> Lo creamos
+        const nuevoApo = await client.query(
+          `INSERT INTO apoderados (nombres, apellidos, tipo_documento, numero_documento, telefono, email, direccion)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id_apoderado`,
+          [nombres_apoderado, apellidos_apoderado, tipo_documento_apoderado, dni_apoderado, telefono, email_apoderado, direccion_apoderado]
+        );
+        nuevoIdApoderado = nuevoApo.rows[0].id_apoderado;
+      }
+
+      // Finalmente, creamos el vínculo en la tabla intermedia
+      await client.query(
+        `INSERT INTO nino_apoderado (id_nino, id_apoderado, parentesco, es_principal)
+         VALUES ($1, $2, 'Apoderado', true)`,
+        [id, nuevoIdApoderado]
       );
     }
 
@@ -470,6 +530,75 @@ app.put('/api/ninos/:id', verificarToken, verificarRol([1]), async (req, res) =>
     client.release();
   }
 });
+
+// 1. Obtener los apoderados de un niño específico
+app.get('/api/ninos/:id/apoderados', verificarToken, verificarRol([1]), async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query(`
+      SELECT 
+        a.id_apoderado, 
+        a.nombres, 
+        a.apellidos, 
+        a.tipo_documento, 
+        a.numero_documento, 
+        a.telefono, 
+        a.email, 
+        a.direccion, 
+        na.parentesco, 
+        na.es_principal
+      FROM nino_apoderado na
+      JOIN apoderados a ON na.id_apoderado = a.id_apoderado
+      WHERE na.id_nino = $1
+    `, [id]);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener apoderados' });
+  }
+});
+
+// 2. Actualizar datos de un apoderado existente
+app.put('/api/apoderados/:id', verificarToken, verificarRol([1]), async (req, res) => {
+  const { id } = req.params;
+  const { nombres, apellidos, tipo_documento, numero_documento, telefono, email, direccion } = req.body;
+  
+  try {
+    await pool.query(`
+      UPDATE apoderados 
+      SET nombres = $1, apellidos = $2, tipo_documento = $3, numero_documento = $4, telefono = $5, email = $6, direccion = $7
+      WHERE id_apoderado = $8
+    `, [nombres, apellidos, tipo_documento, numero_documento, telefono, email, direccion, id]);
+    
+    res.json({ message: 'Apoderado actualizado correctamente' });
+  } catch (error) {
+    console.error(error);
+    if (error.code === '23505') return res.status(400).json({ error: 'El documento ya está registrado.' });
+    res.status(500).json({ error: 'Error al actualizar apoderado' });
+  }
+});
+
+// 3. Cambiar el apoderado principal
+app.patch('/api/ninos/:id_nino/apoderados/:id_apoderado/principal', verificarToken, verificarRol([1]), async (req, res) => {
+  const { id_nino, id_apoderado } = req.params;
+  const client = await pool.connect();
+  
+  try {
+    await client.query('BEGIN');
+    // Quitamos el principal a todos
+    await client.query('UPDATE nino_apoderado SET es_principal = false WHERE id_nino = $1', [id_nino]);
+    // Ponemos el nuevo principal
+    await client.query('UPDATE nino_apoderado SET es_principal = true WHERE id_nino = $1 AND id_apoderado = $2', [id_nino, id_apoderado]);
+    await client.query('COMMIT');
+    res.json({ message: 'Apoderado principal actualizado' });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: 'Error al cambiar apoderado principal' });
+  } finally {
+    client.release();
+  }
+});
+
 
 // 12. Obtener todos los grupos con su ocupación actual
 app.get('/api/grupos', verificarToken, verificarRol([1, 2]), async (req, res) => {
@@ -919,7 +1048,7 @@ app.post('/api/mensualidades/generar', verificarToken, verificarRol([1]), async 
   }
 });
 
-app.get('/api/dashboard', verificarToken, verificarRol([1, 2]), async (req, res) => {
+app.get('/api/dashboard', verificarToken, verificarRol(), async (req, res) => {
   try {
     // 1. Niños activos
     const ninosQuery = await pool.query(
@@ -975,7 +1104,55 @@ app.get('/api/dashboard', verificarToken, verificarRol([1, 2]), async (req, res)
   }
 });
 
+app.get('/api/dashboard/apoderado', verificarToken, verificarRol([3]), async (req, res) => {
+  // El id_apoderado lo obtenemos del token o de la base de datos usando el id del usuario
+  const id_usuario = req.usuario.id;
 
+  try {
+    // 1. Obtener el id_apoderado vinculado a este usuario
+    const userQuery = await pool.query(
+      'SELECT id_apoderado FROM usuarios WHERE id_usuario = $1', 
+      [id_usuario]
+    );
+    
+    if (userQuery.rows.length === 0 || !userQuery.rows[0].id_apoderado) {
+      // El usuario es apoderado pero no está vinculado a ningún registro
+      return res.json({ vinculado: false, hijos: [] });
+    }
+
+    const id_apoderado = userQuery.rows[0].id_apoderado;
+
+    // 2. Obtener los hijos vinculados a este apoderado
+    const hijosQuery = await pool.query(`
+      SELECT 
+        n.id_nino, 
+        n.nombres, 
+        n.apellidos, 
+        n.estado_expediente,
+        g.nombre_grupo,
+        -- Obtenemos el estado de asistencia de HOY
+        (SELECT estado_asistencia::text FROM asistencias a WHERE a.id_nino = n.id_nino AND a.fecha = CURRENT_DATE LIMIT 1) AS asistencia_hoy,
+        -- Obtenemos la deuda pendiente total
+        (SELECT COALESCE(SUM(monto), 0) FROM mensualidades m 
+         JOIN matriculas mat ON m.id_matricula = mat.id_matricula 
+         WHERE mat.id_nino = n.id_nino AND m.estado_pago IN ('pendiente', 'vencido')) AS deuda_total
+      FROM ninos n
+      INNER JOIN nino_apoderado na ON n.id_nino = na.id_nino
+      LEFT JOIN matriculas mat ON n.id_nino = mat.id_nino AND mat.estado_matricula = 'activa'
+      LEFT JOIN grupos g ON mat.id_grupo = g.id_grupo
+      WHERE na.id_apoderado = $1
+    `, [id_apoderado]);
+
+    res.json({ 
+      vinculado: true, 
+      hijos: hijosQuery.rows 
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener datos del apoderado' });
+  }
+});
 
 
 const PORT = process.env.PORT || 5000;

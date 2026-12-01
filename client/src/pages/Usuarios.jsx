@@ -6,6 +6,9 @@ const Usuarios = () => {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(false);
   const [roles, setRoles] = useState([]);
+  const [modalVincular, setModalVincular] = useState(false);
+  const [usuarioVincular, setUsuarioVincular] = useState(null);
+  const [dniVincular, setDniVincular] = useState('');
 
   // Estado para el formulario
   const [formData, setFormData] = useState({
@@ -114,6 +117,26 @@ const Usuarios = () => {
     }
   };
 
+  const handleVincular = async (e) => {
+  e.preventDefault();
+  try {
+    const res = await fetch(`http://localhost:5000/api/usuarios/${usuarioVincular.id_usuario}/vincular-apoderado`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ numero_documento: dniVincular })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    alert(data.message);
+    setModalVincular(false);
+    setDniVincular('');
+    cargarUsuarios(); // Recargar tabla
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
   return (
     <div className="usuarios-wrapper">
       <div className="usuarios-header">
@@ -141,6 +164,24 @@ const Usuarios = () => {
                 <td><span className={`status ${user.estado}`}>{user.estado}</span></td>
                 <td>
                   <button className="btn-edit" onClick={() => abrirModalEditar(user)}>Editar</button>
+                </td>
+                <td>
+                  <button className="btn-edit" onClick={() => abrirModalEditar(user)}>Editar</button>
+                  
+                  {/* Si el rol es Apoderado (id_rol === 3), mostramos el botón de vincular */}
+                  {user.id_rol === 3 && (
+                    <button 
+                      className="btn-edit" 
+                      style={{ backgroundColor: '#27ae60', color: 'white' }}
+                      onClick={() => {
+                        setUsuarioVincular(user);
+                        setDniVincular('');
+                        setModalVincular(true);
+                      }}
+                    >
+                      Vincular Apoderado
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -207,6 +248,32 @@ const Usuarios = () => {
               <div className="modal-actions">
                 <button type="button" className="btn-cancelar" onClick={() => setModalAbierto(false)}>Cancelar</button>
                 <button type="submit" className="btn-guardar-user">{editando ? 'Actualizar' : 'Guardar'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {modalVincular && usuarioVincular && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>Vincular a {usuarioVincular.nombres}</h3>
+            <p>Ingresa el DNI del apoderado para vincular la cuenta con sus hijos.</p>
+            
+            <form onSubmit={handleVincular} className="user-form">
+              <div className="form-group">
+                <label>DNI del Apoderado</label>
+                <input 
+                  type="text" 
+                  value={dniVincular} 
+                  onChange={(e) => setDniVincular(e.target.value)} 
+                  required 
+                  maxLength="8"
+                />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn-cancelar" onClick={() => setModalVincular(false)}>Cancelar</button>
+                <button type="submit" className="btn-guardar-user">Vincular</button>
               </div>
             </form>
           </div>

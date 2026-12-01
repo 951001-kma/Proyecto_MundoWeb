@@ -7,6 +7,14 @@ const Ninos = () => {
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('activo');
+
+  const [modalApoderados, setModalApoderados] = useState(false);
+  const [ninoSeleccionado, setNinoSeleccionado] = useState(null);
+  const [listaApoderados, setListaApoderados] = useState([]);
+  const [apoderadoEditando, setApoderadoEditando] = useState(null);
+  const [formApoderado, setFormApoderado] = useState({
+    nombres: '', apellidos: '', tipo_documento: 'DNI', numero_documento: '', telefono: '', email: '', direccion: ''
+  });
   
   // Estados para el Modal de Edición
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -60,10 +68,18 @@ const Ninos = () => {
       const fechaFormateada = new Date(data.fecha_nacimiento).toISOString().split('T')[0];
       
       setFormData({ 
-        ...data,
-        fecha_nacimiento: fechaFormateada,
-        estado_expediente: data.estado_expediente ? data.estado_expediente : 'activo'
-      });
+      ...data, 
+      fecha_nacimiento: fechaFormateada,
+      estado_expediente: data.estado_expediente || 'activo',
+      // Si no hay apoderado, aseguramos que los campos existan vacíos
+      nombres_apoderado: data.nombres_apoderado || '',
+      apellidos_apoderado: data.apellidos_apoderado || '',
+      dni_apoderado: data.dni_apoderado || '',
+      telefono: data.telefono || '',
+      email_apoderado: data.email_apoderado || '',
+      direccion_apoderado: data.direccion_apoderado || '',
+      tipo_documento_apoderado: data.tipo_documento_apoderado || 'DNI'
+    });
       setModalAbierto(true);
     } catch (error) {
       alert("Error al cargar los datos del niño");
@@ -121,6 +137,75 @@ const Ninos = () => {
     }
   };
 
+  // Abrir modal de apoderados y cargarlos
+  const handleVerApoderados = async (nino) => {
+    setNinoSeleccionado(nino);
+    setApoderadoEditando(null); // Limpiamos el formulario
+    setModalApoderados(true);
+    try {
+      const res = await fetch(`http://localhost:5000/api/ninos/${nino.id_nino}/apoderados`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setListaApoderados(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // Seleccionar un apoderado para editar
+  const handleEditarApoderado = (apo) => {
+    setApoderadoEditando(apo.id_apoderado);
+    setFormApoderado({
+      nombres: apo.nombres, apellidos: apo.apellidos, tipo_documento: apo.tipo_documento,
+      numero_documento: apo.numero_documento, telefono: apo.telefono, email: apo.email || '', direccion: apo.direccion || ''
+    });
+  };
+
+  // Guardar cambios del apoderado
+ const handleGuardarApoderado = async (e) => {
+    e.preventDefault();
+    if (!apoderadoEditando) return alert("No hay apoderado seleccionado");
+    
+    try {
+      const res = await fetch(`http://localhost:5000/api/apoderados/${apoderadoEditando}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify(formApoderado)
+      });
+      
+      const data = await res.json(); // <-- IMPORTANTE: Leer el JSON
+      
+      if (res.ok) {
+        alert('Apoderado actualizado correctamente');
+        setApoderadoEditando(null); 
+        handleVerApoderados(ninoSeleccionado); 
+        cargarNinos(); 
+      } else {
+        alert('Error del servidor: ' + (data.error || 'Desconocido')); // <-- Mostrar error real
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Error de conexión al guardar apoderado');
+    }
+  };
+
+  // Cambiar apoderado principal
+  const handleCambiarPrincipal = async (id_apoderado) => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/ninos/${ninoSeleccionado.id_nino}/apoderados/${id_apoderado}/principal`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        handleVerApoderados(ninoSeleccionado); // Recargar
+        cargarNinos(); // Recargar tabla principal
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
 
   if (cargando) return <div>Cargando listado...</div>;
 
@@ -154,7 +239,6 @@ const Ninos = () => {
         </select>
       </div>
 
-
       <div className="tabla-ninos-container">
         <table className="tabla-ninos">
           <thead>
@@ -181,8 +265,9 @@ const Ninos = () => {
                 <td>{calcularEdad(nino.fecha_nacimiento)}</td>
                 <td>{nino.nombre_apoderado || 'No asignado'}</td>
                 <td>{nino.dni_apoderado || '-'}</td>
-                <td>
-                  <button className="btn-edit" onClick={() => handleEditar(nino.id_nino)}>Editar</button>
+               <td>
+                  <button className="btn-edit" onClick={() => handleEditar(nino.id_nino)}>Editar Niño</button>
+                  <button className="btn-edit" style={{ backgroundColor: '#2b6ca3' }} onClick={() => handleVerApoderados(nino)}>Apoderados</button>
                 </td>
               </tr>
             ))}
@@ -319,6 +404,64 @@ const Ninos = () => {
           </div>
         </div>
       )}
+
+      {/* MODAL DE APODERADOS */}
+      {modalApoderados && ninoSeleccionado && (
+        <div className="modal-overlay">
+          <div className="modal-content" style={{ maxWidth: '700px' }}>
+            <h3>Apoderados de {ninoSeleccionado.nombres}</h3>
+            
+            {/* Lista actual de apoderados */}
+            <ul style={{ padding: 0, listStyle: 'none', marginBottom: '20px' }}>
+              {listaApoderados.map(apo => (
+                <li key={apo.id_apoderado} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', border: '1px solid #eee', borderRadius: '6px', marginBottom: '10px', backgroundColor: apo.es_principal ? '#f0fdf4' : 'white' }}>
+                  <div>
+                    <strong>{apo.nombres} {apo.apellidos}</strong> ({apo.parentesco})<br/>
+                    <small style={{ color: '#666' }}>DNI: {apo.numero_documento} | Tel: {apo.telefono}</small>
+                    {apo.es_principal && <span style={{ marginLeft: '10px', fontSize: '0.75rem', color: '#27ae60', fontWeight: 'bold' }}>⭐ Principal</span>}
+                  </div>
+                  <div>
+                    <button className="btn-edit" style={{ fontSize: '0.75rem', padding: '5px' }} onClick={() => handleEditarApoderado(apo)}>Editar</button>
+                    {!apo.es_principal && (
+                      <button className="btn-edit" style={{ fontSize: '0.75rem', padding: '5px', backgroundColor: '#f1c40f', color: '#333' }} onClick={() => handleCambiarPrincipal(apo.id_apoderado)}>Hacer Principal</button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Formulario de Edición (solo se muestra si se selecciona uno) */}
+            {apoderadoEditando && (
+              <form onSubmit={handleGuardarApoderado} style={{ borderTop: '2px solid #eee', paddingTop: '20px' }}>
+                <h4>Editando Apoderado</h4>
+                <div className="form-row">
+                  <div className="form-group"><label>Nombres</label><input type="text" name="nombres" value={formApoderado.nombres} onChange={(e) => setFormApoderado({...formApoderado, nombres: e.target.value})} required /></div>
+                  <div className="form-group"><label>Apellidos</label><input type="text" name="apellidos" value={formApoderado.apellidos} onChange={(e) => setFormApoderado({...formApoderado, apellidos: e.target.value})} required /></div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group"><label>Tipo Doc.</label><select name="tipo_documento" value={formApoderado.tipo_documento} onChange={(e) => setFormApoderado({...formApoderado, tipo_documento: e.target.value})}><option value="DNI">DNI</option><option value="CE">CE</option></select></div>
+                  <div className="form-group"><label>Número Doc.</label><input type="text" name="numero_documento" value={formApoderado.numero_documento} onChange={(e) => setFormApoderado({...formApoderado, numero_documento: e.target.value})} required /></div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group"><label>Teléfono</label><input type="text" name="telefono" value={formApoderado.telefono} onChange={(e) => setFormApoderado({...formApoderado, telefono: e.target.value})} required /></div>
+                  <div className="form-group"><label>Email</label><input type="email" name="email" value={formApoderado.email} onChange={(e) => setFormApoderado({...formApoderado, email: e.target.value})} /></div>
+                </div>
+                <div className="form-group"><label>Dirección</label><input type="text" name="direccion" value={formApoderado.direccion} onChange={(e) => setFormApoderado({...formApoderado, direccion: e.target.value})} /></div>
+                
+                <div className="modal-actions" style={{ marginTop: '15px' }}>
+                  <button type="button" className="btn-cancelar" onClick={() => setApoderadoEditando(null)}>Cancelar</button>
+                  <button type="submit" className="btn-guardar-user">Guardar Cambios</button>
+                </div>
+              </form>
+            )}
+            
+            <div style={{ marginTop: '20px', textAlign: 'right' }}>
+              <button className="btn-cancelar" onClick={() => setModalApoderados(false)}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

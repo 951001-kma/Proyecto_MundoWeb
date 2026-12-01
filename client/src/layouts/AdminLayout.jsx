@@ -46,13 +46,6 @@ const AdminLayout = () => {
           <NavLink to="/admin" end className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>Panel</NavLink>
 
           {/* Solo Admin */}
-          {isAdmin && <NavLink to="/admin/ninos" className="nav-item">Niños</NavLink>}
-
-          {/* Admin y Docentes */}
-          {isDocenteOrAdmin && <NavLink to="/admin/asistencia" className="nav-item">Asistencia</NavLink>}
-
-          {/* Solo Admin */}
-          {isAdmin &&<NavLink to="/admin" end className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>Panel</NavLink>}
           {isAdmin &&<NavLink to="/admin/ninos" className="nav-item">Niños</NavLink>}
           {isAdmin &&<NavLink to="/admin/asistencia" className="nav-item">Asistencia</NavLink>}
           {isAdmin &&<NavLink to="/admin/matriculas" className="nav-item">Matrículas</NavLink>}
@@ -60,6 +53,10 @@ const AdminLayout = () => {
           {isAdmin &&<NavLink to="/admin/avisos" className="nav-item">Avisos</NavLink>}
           {isAdmin &&<NavLink to="/admin/reportes" className="nav-item">Reportes</NavLink>}
           {isAdmin &&<NavLink to="/admin/usuarios" className="nav-item">Usuarios</NavLink>}
+
+          {/* Admin y Docentes */}
+          {isDocenteOrAdmin && <NavLink to="/admin/asistencia" className="nav-item">Asistencia</NavLink>}
+
         </nav>
       </aside>
 	
