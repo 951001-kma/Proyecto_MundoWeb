@@ -47,15 +47,17 @@ const AdminLayout = () => {
 
           {/* Solo Admin */}
           {isAdmin &&<NavLink to="/admin/ninos" className="nav-item">Niños</NavLink>}
-          {isAdmin &&<NavLink to="/admin/asistencia" className="nav-item">Asistencia</NavLink>}
-          {isAdmin &&<NavLink to="/admin/matriculas" className="nav-item">Matrículas</NavLink>}
-          {isAdmin &&<NavLink to="/admin/pagos" className="nav-item">Pagos</NavLink>}
-          {isAdmin &&<NavLink to="/admin/avisos" className="nav-item">Avisos</NavLink>}
-          {isAdmin &&<NavLink to="/admin/reportes" className="nav-item">Reportes</NavLink>}
-          {isAdmin &&<NavLink to="/admin/usuarios" className="nav-item">Usuarios</NavLink>}
-
           {/* Admin y Docentes */}
           {isDocenteOrAdmin && <NavLink to="/admin/asistencia" className="nav-item">Asistencia</NavLink>}
+          {/* Solo Admin */}
+          {isAdmin &&<NavLink to="/admin/matriculas" className="nav-item">Matrículas</NavLink>}
+          {isAdmin &&<NavLink to="/admin/pagos" className="nav-item">Pagos</NavLink>}
+          {/* Todos pueden ver el panel principal */}
+          <NavLink to="/admin/avisos" className="nav-item">Avisos</NavLink>
+          {/* Solo Admin y Docentes */}
+          {isDocenteOrAdmin && <NavLink to="/admin/reportes" className="nav-item">Reportes</NavLink>}
+          {/* Solo Admin */}
+          {isAdmin &&<NavLink to="/admin/usuarios" className="nav-item">Usuarios</NavLink>}
 
         </nav>
       </aside>

@@ -11,6 +11,8 @@ import Ninos from './pages/Ninos';
 import RegistrarNino from './pages/RegistrarNino';
 import Matriculas from './pages/Matriculas';
 import Pagos from './pages/Pagos';
+import Avisos from './pages/Avisos';
+import Reportes from './pages/Reportes';
 
 function App() {
   return (
@@ -25,6 +27,7 @@ function App() {
             
             {/* Rutas que todos pueden ver */}
             <Route path="asistencia" element={<Asistencia />} />
+            <Route path="avisos" element={<Avisos />} />
 
             {/* Rutas protegidas SOLO para Admin */}
             <Route element={<ProtectedAdminRoute />}>
@@ -32,6 +35,7 @@ function App() {
               <Route path="ninos/registrar" element={<RegistrarNino />} />
               <Route path="matriculas" element={<Matriculas />} />
               <Route path="pagos" element={<Pagos />} />
+              <Route path="reportes" element={<Reportes />} />
               <Route path="usuarios" element={<Usuarios />} />
             </Route>
             

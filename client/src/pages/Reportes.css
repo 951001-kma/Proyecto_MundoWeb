@@ -1,0 +1,185 @@
+.reportes-wrapper {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.reportes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.reportes-header h2 { color: #1f497d; margin: 0; }
+
+.btn-exportar {
+  background: #c0392b; color: white; border: none; padding: 10px 15px;
+  border-radius: 6px; font-weight: 600; cursor: pointer;
+}
+
+/* Filtros */
+.reportes-filtros {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+
+.reportes-filtros .form-group {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.reportes-filtros input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.btn-generar {
+  background: #2b6ca3; color: white; border: none; padding: 11px 20px;
+  border-radius: 6px; font-weight: 600; cursor: pointer;
+}
+.btn-generar:disabled { background: #999; cursor: not-allowed; }
+
+/* Secciones */
+.reporte-seccion {
+  margin-bottom: 35px;
+}
+.reporte-seccion h3 {
+  color: #1f497d; font-size: 1.1rem; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px;
+}
+
+.stats-grid-reporte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.stat-card-rep {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  border-left: 4px solid #ccc;
+}
+.stat-card-rep.border-green { border-left-color: #27ae60; }
+.stat-card-rep.border-yellow { border-left-color: #f1c40f; }
+.stat-card-rep.border-red { border-left-color: #c0392b; }
+.stat-card-rep.border-blue { border-left-color: #2b6ca3; }
+
+/* Tabla de reporte */
+.tabla-reporte { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.tabla-reporte th { text-align: left; padding: 10px; background: #f4f7f9; color: #555; font-size: 0.85rem; border-bottom: 2px solid #e0e0e0; }
+.tabla-reporte td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+
+/* =========================================
+   ESTILOS EXCLUSIVOS PARA IMPRESIÓN (PDF)
+   ========================================= */
+@media print {
+  /* 1. Ocultar el menú lateral, el header y los botones de filtro */
+  .sidebar, 
+  .topbar, 
+  .reportes-filtros, 
+  .btn-exportar {
+    display: none !important;
+
+    .metadatos-impresion {
+    display: block !important;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-left: 4px solid #2b6ca3;
+    font-size: 0.9rem;
+    color: #333;
+  }
+  }
+
+  /* 2. Ajustar el contenedor principal para que ocupe toda la hoja */
+  body, html, #root, .admin-container, .main-content, .content-area {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .reportes-wrapper {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 3. Agregar un encabezado formal al PDF */
+  .reportes-header::before {
+    content: "MundoWeb - Centro de Estimulación Temprana";
+    display: block;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1f497d;
+    text-align: center;
+    margin-bottom: 5px;
+    border-bottom: 2px solid #1f497d;
+    padding-bottom: 10px;
+  }
+
+  .reportes-header::after {
+    content: "Reporte generado automáticamente por el sistema";
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .reportes-header h2 {
+    display: none; /* Ocultamos el título dinámico porque usamos el ::before */
+  }
+
+  /* 4. Ajustar las tarjetas y tablas para que no se rompan en dos hojas */
+  .reporte-seccion {
+    page-break-inside: avoid;
+    margin-bottom: 25px;
+  }
+
+  .stats-grid-reporte {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .stat-card-rep {
+    border: 1px solid #ddd !important;
+    background: #fafafa !important;
+  }
+
+  .tabla-reporte {
+    border: 1px solid #ddd;
+  }
+
+  .tabla-reporte th {
+    background: #f0f0f0 !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact; /* Fuerza a imprimir los colores de fondo */
+    print-color-adjust: exact;
+  }
+
+  .barra-progreso {
+    border: 1px solid #999 !important;
+    background-color: #eee !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .progreso {
+    /* Forzamos a que se imprima el color de fondo del relleno */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    /* Si el relleno no tiene color definido en línea, le ponemos uno por defecto */
+    background-color: #27ae60 !important; 
+  }
+}

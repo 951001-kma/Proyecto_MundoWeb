@@ -1154,6 +1154,158 @@ app.get('/api/dashboard/apoderado', verificarToken, verificarRol([3]), async (re
   }
 });
 
+// 1. Obtener comunicados (Admin/Docente ven todo, Apoderado solo publicados)
+app.get('/api/comunicaciones', verificarToken, async (req, res) => {
+  const { id_rol } = req.usuario;
+  
+  try {
+    let query = 'SELECT * FROM comunicaciones';
+    const params = [];
+
+    // Si es Apoderado (Rol 3), solo mostramos los publicados y vigentes
+    if (id_rol === 3) {
+      query += ` WHERE estado = 'publicado' AND fecha_expiracion >= CURRENT_TIMESTAMP`;
+    }
+
+    query += ' ORDER BY fecha_publicacion DESC';
+    
+    const result = await pool.query(query, params);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener comunicados' });
+  }
+});
+
+// 2. Crear un nuevo comunicado (Admin y Docente)
+app.post('/api/comunicaciones', verificarToken, verificarRol([1, 2]), async (req, res) => {
+  const { titulo, contenido, fecha_publicacion, fecha_expiracion, estado } = req.body;
+  const id_usuario_crea = req.usuario.id;
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO comunicaciones (id_usuario_crea, titulo, contenido, fecha_publicacion, fecha_expiracion, estado)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [id_usuario_crea, titulo, contenido, fecha_publicacion, fecha_expiracion, estado]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al crear comunicado' });
+  }
+});
+
+// 3. Cambiar estado de un comunicado (Publicar, Archivar, etc.)
+app.patch('/api/comunicaciones/:id/estado', verificarToken, verificarRol([1, 2]), async (req, res) => {
+  const { id } = req.params;
+  const { estado } = req.body;
+  try {
+    await pool.query('UPDATE comunicaciones SET estado = $1 WHERE id_comunicacion = $2', [estado, id]);
+    res.json({ message: 'Estado actualizado' });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al cambiar estado' });
+  }
+});
+
+app.put('/api/comunicaciones/:id', verificarToken, verificarRol([1, 2]), async (req, res) => {
+  const { id } = req.params;
+  const { titulo, contenido, fecha_publicacion, fecha_expiracion } = req.body;
+
+  try {
+    await pool.query(
+      `UPDATE comunicaciones 
+       SET titulo = $1, contenido = $2, fecha_publicacion = $3, fecha_expiracion = $4 
+       WHERE id_comunicacion = $5`,
+      [titulo, contenido, fecha_publicacion, fecha_expiracion, id]
+    );
+    res.json({ message: 'Comunicado actualizado correctamente' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al actualizar comunicado' });
+  }
+});
+
+app.get('/api/reportes', verificarToken, verificarRol([1, 2]), async (req, res) => {
+  const { fecha_inicio, fecha_fin, anio } = req.query;
+  const { id_rol } = req.usuario;
+
+  // Si no se envían fechas, usamos el mes actual por defecto
+  const inicio = fecha_inicio || new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+  const fin = fecha_fin || new Date().toISOString().split('T')[0];
+  const anioFiltro = anio || new Date().getFullYear();
+
+  try {
+    // 1. Reporte de Asistencia (en el rango de fechas)
+    const asistenciaQuery = await pool.query(`
+      SELECT 
+        COUNT(CASE WHEN estado_asistencia = 'presente' THEN 1 END) AS presentes,
+        COUNT(CASE WHEN estado_asistencia = 'tardanza' THEN 1 END) AS tardanzas,
+        COUNT(CASE WHEN estado_asistencia = 'ausente' THEN 1 END) AS ausentes,
+        COUNT(*) AS total
+      FROM asistencias
+      WHERE fecha BETWEEN $1 AND $2
+    `, [inicio, fin]);
+
+    const asistenciaData = asistenciaQuery.rows[0];
+    const totalAsis = parseInt(asistenciaData.total) || 0;
+    const presentes = parseInt(asistenciaData.presentes) || 0;
+    const tardanzas = parseInt(asistenciaData.tardanzas) || 0;
+    const ausentes = parseInt(asistenciaData.ausentes) || 0;
+    
+    const porcentajeAsistencia = totalAsis === 0 ? 0 : Math.round(((presentes + tardanzas) / totalAsis) * 100);
+
+    // Variables para el reporte del admin
+    let pagosData = { recaudado: 0, pendiente: 0 };
+    let matriculasData = [];
+
+    // Si es Administrador (Rol 1), calculamos pagos y matrículas
+    if (id_rol === 1) {
+      // 2. Reporte de Pagos
+      const pagosQuery = await pool.query(`
+        SELECT 
+          (SELECT COALESCE(SUM(monto_pagado), 0) FROM pagos) AS recaudado,
+          (SELECT COALESCE(SUM(monto), 0) FROM mensualidades WHERE estado_pago IN ('pendiente', 'vencido')) AS pendiente
+      `);
+      pagosData = {
+        recaudado: parseFloat(pagosQuery.rows[0].recaudado),
+        pendiente: parseFloat(pagosQuery.rows[0].pendiente)
+      };
+
+      // 3. Reporte de Matrículas por Aula
+      const matriculasQuery = await pool.query(`
+        SELECT 
+          g.nombre_grupo,
+          g.capacidad_maxima,
+          COUNT(m.id_matricula) AS ocupados
+        FROM grupos g
+        LEFT JOIN matriculas m ON g.id_grupo = m.id_grupo AND m.estado_matricula = 'activa'
+        WHERE g.anio_academico = $1
+        GROUP BY g.id_grupo, g.nombre_grupo, g.capacidad_maxima
+        ORDER BY g.nombre_grupo ASC
+      `, [anioFiltro]);
+      matriculasData = matriculasQuery.rows;
+    }
+
+    res.json({
+      rangoFechas: { inicio, fin },
+      asistencia: {
+        presentes,
+        tardanzas,
+        ausentes,
+        total: totalAsis,
+        porcentaje: porcentajeAsistencia
+      },
+      pagos: pagosData,
+      matriculas: matriculasData
+    });
+
+  } catch (error) {
+    console.error("Error al generar reporte:", error);
+    res.status(500).json({ error: 'Error al generar el reporte' });
+  }
+});
+
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

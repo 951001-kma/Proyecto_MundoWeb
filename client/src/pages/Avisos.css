@@ -1,0 +1,84 @@
+.avisos-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.avisos-historial {
+  flex: 2;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.avisos-formulario {
+  flex: 1;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.avisos-historial h2, .avisos-formulario h2 {
+  color: #1f497d;
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.tabla-avisos { width: 100%; border-collapse: collapse; }
+.tabla-avisos th { text-align: left; padding: 10px; background: #f4f7f9; color: #555; font-size: 0.85rem; }
+.tabla-avisos td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+
+.badge-estado-aviso {
+  padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+}
+.badge-estado-aviso.borrador { background: #e2e3e5; color: #383d41; }
+.badge-estado-aviso.publicado { background: #d4edda; color: #155724; }
+.badge-estado-aviso.archivado { background: #fff3cd; color: #856404; }
+.badge-estado-aviso.vencido { background: #f8d7da; color: #721c24; }
+
+.btn-accion {
+  padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600; margin-right: 5px;
+}
+.btn-accion.publicar { background: #27ae60; color: white; }
+.btn-accion.archivar { background: #f39c12; color: white; }
+
+/* Formulario */
+.form-aviso { display: flex; flex-direction: column; gap: 15px; }
+.form-aviso textarea { resize: vertical; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+
+.btn-guardar-comunicado {
+  background: #2b6ca3; color: white; padding: 12px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px;
+}
+.btn-guardar-comunicado:hover { background: #1f497d; }
+
+/* Estilos para los botones de acción con iconos */
+.acciones-cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-icono {
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-icono:hover {
+  background-color: #f0f4f8;
+  border-color: #2b6ca3;
+}
+
+.btn-icono.publicar:hover { border-color: #27ae60; background-color: #f0fdf4; }
+.btn-icono.archivar:hover { border-color: #f39c12; background-color: #fffcf0; }
