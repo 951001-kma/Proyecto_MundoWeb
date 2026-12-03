@@ -1048,7 +1048,7 @@ app.post('/api/mensualidades/generar', verificarToken, verificarRol([1]), async 
   }
 });
 
-app.get('/api/dashboard', verificarToken, verificarRol(), async (req, res) => {
+app.get('/api/dashboard', verificarToken, verificarRol([1, 2]), async (req, res) => {
   try {
     // 1. Niños activos
     const ninosQuery = await pool.query(
